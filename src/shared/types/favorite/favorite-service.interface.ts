@@ -6,4 +6,5 @@ export interface FavoriteService {
   remove(userId: string, offerId: string): Promise<void>;
   findByUserId(userId: string): Promise<DocumentType<OfferEntity>[]>;
   exists(userId: string, offerId: string): Promise<boolean>;
+  findOfferIdsByUserId(userId: string): Promise<string[]>;
 }

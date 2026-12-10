@@ -72,4 +72,12 @@ export class DefaultOfferService implements OfferService {
     return (await this.offerModel
       .exists({_id: offerId})) !== null;
   }
+
+  public async isOwner(documentId: string, userId: string): Promise<boolean> {
+    const offer = await this.offerModel.findById(documentId);
+    if (!offer) {
+      return false;
+    }
+    return offer.user.id.toString() === userId;
+  }
 }

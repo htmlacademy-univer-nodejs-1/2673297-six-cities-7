@@ -7,6 +7,7 @@ import {createRestApplicationContainer} from './rest/rest.container.js';
 import {createUserContainer} from './shared/types/user/user.container.js';
 import {createCommentContainer} from './shared/types/comment/comment.container.js';
 import {createFavoriteContainer} from './shared/types/favorite/favorite.container.js';
+import {createAuthContainer} from './shared/types/auth/auth.container.js';
 
 
 async function bootstrap() {
@@ -15,7 +16,8 @@ async function bootstrap() {
     createUserContainer(),
     createOfferContainer(),
     createCommentContainer(),
-    createFavoriteContainer()
+    createFavoriteContainer(),
+    createAuthContainer()
   );
 
   const application = appContainer.get<RestApplication>(Component.RestApplication);

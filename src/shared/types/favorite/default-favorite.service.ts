@@ -32,11 +32,21 @@ export class DefaultFavoriteService implements FavoriteService {
     return this.offerModel
       .find({ _id: { $in: offerIds } })
       .sort({ createdDate: SortType.Down })
-      .populate(['userId'])
+      .populate(['user'])
       .exec();
   }
 
   public async exists(userId: string, offerId: string): Promise<boolean> {
     return (await this.favoriteModel.exists({ userId, offerId })) !== null;
+  }
+
+  public async findOfferIdsByUserId(userId: string): Promise<string[]> {
+    const favorites = await this.favoriteModel
+      .find({ userId })
+      .select('offerId')
+      .lean()
+      .exec();
+
+    return favorites.map((f) => f.offerId.toString());
   }
 }

@@ -6,15 +6,14 @@ import {CommentService} from './comment-service.interface.js';
 import {OfferService} from '../offer/offer-service.interface.js';
 import {HttpMethod} from '../http-method.enum.js';
 import {CreateCommentRequest} from './create-comment-request.type.js';
-import {StatusCodes} from 'http-status-codes';
-import {HttpError} from '../../libs/rest/error/http-error.js';
 import {fillDTO} from '../../helpers/common.js';
 import {CommentRdo} from './rdo/comment.rdo.js';
 import {Request, Response} from 'express';
-import {OfferRdo} from '../offer/rdo/offer.rdo.js';
 import {ValidateObjectIdMiddleware} from '../../libs/rest/middleware/validate-objectid.middleware.js';
 import {ValidateDtoMiddleware} from '../../libs/rest/middleware/validate-dto.middleware.js';
 import {CreateCommentDto} from './dto/create-comment.dto.js';
+import {PrivateRouteMiddleware} from '../../libs/rest/middleware/private-route.middleware.js';
+import {DocumentExistsMiddleware} from '../../libs/rest/middleware/document-exists.middleware.js';
 
 @injectable()
 export default class CommentController extends BaseController {
@@ -25,49 +24,40 @@ export default class CommentController extends BaseController {
   ) {
     super(logger);
 
-    this.logger.info('Register routes for CommentController…');
+    this.logger.info('Register routes for CommentController');
     this.addRoute({
       path: '/',
       method: HttpMethod.Post,
       handler: this.create,
-      middlewares: [new ValidateDtoMiddleware(CreateCommentDto)]
+      middlewares: [
+        new PrivateRouteMiddleware(),
+        new ValidateDtoMiddleware(CreateCommentDto),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId')
+      ]
     });
     this.addRoute({
-      path: '/:id',
+      path: '/:offerId',
       method: HttpMethod.Get,
       handler: this.index,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')]
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId')
+      ]
     });
   }
 
   public async create(
-    { body }: CreateCommentRequest,
+    { body, tokenPayload }: CreateCommentRequest,
     res: Response
   ): Promise<void> {
-
-    if (! await this.offerService.exists(body.offerId)) {
-      throw new HttpError(
-        StatusCodes.NOT_FOUND,
-        `Offer with id ${body.offerId} not found.`,
-        'CommentController'
-      );
-    }
-
-    const comment = await this.commentService.create(body);
+    const comment = await this.commentService.create({...body, userId: tokenPayload.id});
     this.created(res, fillDTO(CommentRdo, comment));
   }
 
   public async index(_req: Request, res: Response): Promise<void> {
-    const { id } = _req.params;
-    if (typeof id !== 'string') {
-      throw new HttpError(
-        StatusCodes.BAD_REQUEST,
-        'Invalid offer id',
-        'CommentController',
-      );
-    }
-    const comments = await this.commentService.findByOfferId(id);
-    const responseData = fillDTO(OfferRdo, comments);
+    const { offerId } = _req.params;
+    const comments = await this.commentService.findByOfferId(offerId.toString());
+    const responseData = fillDTO(CommentRdo, comments);
     this.ok(res, responseData);
   }
 }
