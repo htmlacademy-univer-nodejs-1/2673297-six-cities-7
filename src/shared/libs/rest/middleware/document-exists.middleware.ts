@@ -18,7 +18,7 @@ export class DocumentExistsMiddleware implements Middleware {
       throw new HttpError(
         StatusCodes.BAD_REQUEST,
         `Invalid parameter ${this.paramName}`,
-        'ValidateObjectIdMiddleware'
+        'DocumentExistsMiddleware'
       );
     }
 

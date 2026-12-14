@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 import { OfferService } from './offer-service.interface.js';
 import { DocumentType, types } from '@typegoose/typegoose';
 import { OfferEntity } from './offer.entity.js';
-import { CreateOfferDto } from './dto/create-offer.dto.js';
+import { CreateOfferWithUserDto } from './dto/create-offer.dto.js';
 import {Logger} from '../../libs/logger/logger.interface.js';
 import {Component} from '../component.enum.js';
 import { UpdateOfferDto } from './dto/update-offer.dto.js';
@@ -20,11 +20,11 @@ export class DefaultOfferService implements OfferService {
   ) {
   }
 
-  public async create(dto: CreateOfferDto): Promise<DocumentType<OfferEntity>> {
+  public async create(dto: CreateOfferWithUserDto): Promise<DocumentType<OfferEntity>> {
     const result = await this.offerModel.create(dto);
     this.logger.info(`New offer created: ${dto.name}`);
 
-    return result;
+    return result.populate('user');
   }
 
   public async findById(offerId: string): Promise<DocumentType<OfferEntity> | null> {
@@ -55,7 +55,6 @@ export class DefaultOfferService implements OfferService {
       .find()
       .sort({ createdDate: SortType.Down })
       .limit(limit)
-      .populate(['user'])
       .exec();
   }
 
@@ -64,7 +63,6 @@ export class DefaultOfferService implements OfferService {
       .find({ city, isPremium: true })
       .sort({ createdDate: SortType.Down })
       .limit(PREMIUM_OFFER_COUNT)
-      .populate(['user'])
       .exec();
   }
 
@@ -78,6 +76,6 @@ export class DefaultOfferService implements OfferService {
     if (!offer) {
       return false;
     }
-    return offer.user.id.toString() === userId;
+    return offer.user.toString() === userId;
   }
 }

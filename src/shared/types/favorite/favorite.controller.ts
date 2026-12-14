@@ -13,7 +13,7 @@ import {DocumentExistsMiddleware} from '../../libs/rest/middleware/document-exis
 import {OfferService} from '../offer/offer-service.interface.js';
 
 @injectable()
-export default class FavoriteController extends BaseController {
+export class FavoriteController extends BaseController {
   constructor(
     @inject(Component.Logger) protected readonly logger: Logger,
     @inject(Component.FavoriteService) private readonly favoriteService: FavoriteService,
@@ -57,8 +57,12 @@ export default class FavoriteController extends BaseController {
 
   public async index({ tokenPayload }: Request, res: Response): Promise<void> {
     const favorites = await this.favoriteService.findByUserId(tokenPayload.id);
-    const responseData = fillDTO(OfferRdo, favorites);
-    this.ok(res, responseData);
+    const responseData = favorites.map((offer) => {
+      const dto = fillDTO(OfferRdo, offer);
+      dto.isFavorite = true;
+      return dto;
+    });
+    this.sendSuccess(res, responseData);
   }
 
   public async create({ params, tokenPayload }: Request, res: Response): Promise<void> {
@@ -66,14 +70,13 @@ export default class FavoriteController extends BaseController {
     await this.favoriteService.add(tokenPayload.id, offerId.toString());
     const offer = await this.offerService.findById(offerId.toString());
     const responseData = fillDTO(OfferRdo, offer);
-    this.created(res, responseData);
+    responseData.isFavorite = true;
+    this.sendCreated(res, responseData);
   }
 
   public async delete({ params, tokenPayload }: Request, res: Response): Promise<void> {
     const { offerId } = params;
     await this.favoriteService.remove(tokenPayload.id, offerId.toString());
-    const offer = await this.offerService.findById(offerId.toString());
-    const responseData = fillDTO(OfferRdo, offer);
-    this.noContent(res, responseData);
+    this.sendNoContent(res);
   }
 }

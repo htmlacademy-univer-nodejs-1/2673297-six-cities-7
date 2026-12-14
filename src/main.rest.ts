@@ -10,7 +10,7 @@ import {createFavoriteContainer} from './shared/types/favorite/favorite.containe
 import {createAuthContainer} from './shared/types/auth/auth.container.js';
 
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const appContainer = Container.merge(
     createRestApplicationContainer(),
     createUserContainer(),
@@ -24,4 +24,7 @@ async function bootstrap() {
   await application.init();
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Failed to start the application', error);
+  process.exitCode = 1;
+});

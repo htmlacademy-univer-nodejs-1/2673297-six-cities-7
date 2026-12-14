@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import 'reflect-metadata';
-import { CLIApplication, HelpCommand, ImportCommand, VersionCommand, GenerateCommand } from './cli/index.js';
+import { CLIApplication, HelpCommand, ImportCommand, VersionCommand, GenerateCommand } from './cli';
 
-function bootstrap() {
+async function bootstrap(): Promise<void> {
   const cliApplication = new CLIApplication();
   cliApplication.registerCommands([
     new HelpCommand(),
@@ -11,7 +11,10 @@ function bootstrap() {
     new GenerateCommand()
   ]);
 
-  cliApplication.processCommand(process.argv);
+  await cliApplication.processCommand(process.argv);
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Failed to execute CLI command', error);
+  process.exitCode = 1;
+});

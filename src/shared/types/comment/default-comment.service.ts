@@ -1,8 +1,7 @@
 ﻿import { inject, injectable } from 'inversify';
-import { CommentService } from './comment-service.interface.js';
+import { CommentService, CreateCommentWithRelationsDto } from './comment-service.interface.js';
 import { DocumentType, types } from '@typegoose/typegoose';
 import { CommentEntity } from './comment.entity.js';
-import { CreateCommentDto } from './dto/create-comment.dto.js';
 import {Component} from '../component.enum.js';
 import {MAX_COMMENT_COUNT} from './comment.constant.js';
 import {SortType} from '../sort-type.enum.js';
@@ -16,7 +15,7 @@ export class DefaultCommentService implements CommentService {
     @inject(Component.OfferModel) private readonly offerModel: types.ModelType<OfferEntity>
   ) {}
 
-  public async create(dto: CreateCommentDto): Promise<DocumentType<CommentEntity>> {
+  public async create(dto: CreateCommentWithRelationsDto): Promise<DocumentType<CommentEntity>> {
     const comment = await this.commentModel.create(dto);
     await this.recalculateOfferRating(dto.offerId);
     return comment.populate('userId');
@@ -38,10 +37,6 @@ export class DefaultCommentService implements CommentService {
     return result.deletedCount;
   }
 
-  public async getCountByOfferId(offerId: string): Promise<number> {
-    return this.commentModel.countDocuments({ offerId }).exec();
-  }
-
   public async recalculateOfferRating(offerId: string): Promise<void> {
     const [result] = await this.commentModel.aggregate([
       { $match: { offerId: new Types.ObjectId(offerId) } },
@@ -54,11 +49,11 @@ export class DefaultCommentService implements CommentService {
       },
     ]);
 
-    const rating = result?.avgRating ?? 0;
-    const commentCount = result?.count ?? 0;
+    const rating = result?.avgRating ? Math.round(result.avgRating * 10) / 10 : 1;
+    const commentsCount = result?.count ?? 0;
 
     await this.offerModel
-      .findByIdAndUpdate(offerId, { rating, commentCount })
+      .findByIdAndUpdate(offerId, { rating, commentsCount })
       .exec();
   }
 }

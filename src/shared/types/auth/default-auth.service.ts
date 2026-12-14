@@ -7,10 +7,10 @@ import {UserService} from '../user/user-service.interface.js';
 import {Config} from '../../libs/config/config.interface.js';
 import {RestSchema} from '../../libs/config/rest.schema.js';
 import {LoginUserDto} from '../user/dto/login-user.dto.js';
-import {JWT_ALGORITHM, JWT_EXPIRED} from './auth.constant.js';
+import {JWT_ALGORITHM, JWT_EXPIRATION_TIME} from './auth.constant.js';
 import * as crypto from 'node:crypto';
 import {SignJWT} from 'jose';
-import {TokenPayload} from './types/TokenPayload.js';
+import {TokenPayload} from './types/token-payload.type.js';
 import {UserNotFoundException} from './errors/user-not-found.exception.js';
 import {UserPasswordIncorrectException} from './errors/user-password-incorrect.exception.js';
 
@@ -35,7 +35,7 @@ export class DefaultAuthService implements AuthService {
     return await new SignJWT(tokenPayload)
       .setProtectedHeader({ alg: JWT_ALGORITHM })
       .setIssuedAt()
-      .setExpirationTime(JWT_EXPIRED)
+      .setExpirationTime(JWT_EXPIRATION_TIME)
       .sign(secretKey);
   }
 

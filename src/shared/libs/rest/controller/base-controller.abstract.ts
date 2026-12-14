@@ -3,32 +3,32 @@ import { StatusCodes } from 'http-status-codes';
 import { Response, Router } from 'express';
 import asyncHandler from 'express-async-handler';
 import { Controller } from './controller.interface.js';
-import {Logger} from '../../logger/logger.interface.js';
-import {Route} from '../../../types/route.interface.js';
+import { Logger } from '../../logger/logger.interface.js';
+import { Route } from '../../../types/route.interface.js';
 
 const DEFAULT_CONTENT_TYPE = 'application/json';
 
 @injectable()
 export abstract class BaseController implements Controller {
-  private readonly _router: Router;
+  private readonly routerInstance: Router;
 
   constructor(
     protected readonly logger: Logger
   ) {
-    this._router = Router();
+    this.routerInstance = Router();
   }
 
   get router() {
-    return this._router;
+    return this.routerInstance;
   }
 
-  public addRoute(route: Route) {
+  public addRoute(route: Route): void {
     const wrapperAsyncHandler = asyncHandler(route.handler.bind(this));
     const middlewareHandlers = route.middlewares?.map(
       (item) => asyncHandler(item.execute.bind(item))
     );
     const allHandlers = middlewareHandlers ? [...middlewareHandlers, wrapperAsyncHandler] : wrapperAsyncHandler;
-    this._router[route.method](route.path, allHandlers);
+    this.routerInstance[route.method](route.path, allHandlers);
     this.logger.info(`Route registered: ${route.method.toUpperCase()} ${route.path}`);
   }
 
@@ -39,15 +39,17 @@ export abstract class BaseController implements Controller {
       .json(data);
   }
 
-  public created<T>(res: Response, data: T): void {
+  public sendCreated<T>(res: Response, data: T): void {
     this.send(res, StatusCodes.CREATED, data);
   }
 
-  public noContent<T>(res: Response, data: T): void {
-    this.send(res, StatusCodes.NO_CONTENT, data);
+  public sendSuccess<T>(res: Response, data: T): void {
+    this.send(res, StatusCodes.OK, data);
   }
 
-  public ok<T>(res: Response, data: T): void {
-    this.send(res, StatusCodes.OK, data);
+  public sendNoContent(res: Response): void {
+    res
+      .status(StatusCodes.NO_CONTENT)
+      .end();
   }
 }

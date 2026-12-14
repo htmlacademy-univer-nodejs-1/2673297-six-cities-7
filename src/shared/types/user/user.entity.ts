@@ -2,6 +2,8 @@ import {defaultClasses, getModelForClass, modelOptions, prop} from '@typegoose/t
 import {User, UserType} from './user.type.js';
 import {createSHA256} from '../../helpers/hash.js';
 
+const DEFAULT_AVATAR_PATH = 'avatar.svg';
+
 export interface UserEntity extends defaultClasses.Base {}
 
 @modelOptions({
@@ -17,8 +19,8 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
   @prop({ unique: true, required: true })
   public email: string;
 
-  @prop({ required: false })
-  public avatarPath: string;
+  @prop({ required: false, default: DEFAULT_AVATAR_PATH })
+  public avatarPath?: string;
 
   @prop({
     type: () => String,
@@ -35,17 +37,13 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
     super();
 
     this.email = userData.email;
-    this.avatarPath = userData.avatarPath;
+    this.avatarPath = userData.avatarPath ?? DEFAULT_AVATAR_PATH;
     this.name = userData.name;
     this.type = userData.type;
   }
 
   public setPassword(password: string, salt: string) {
     this.password = createSHA256(password, salt);
-  }
-
-  public getPassword() {
-    return this.password;
   }
 
   public verifyPassword(password: string, salt: string) {

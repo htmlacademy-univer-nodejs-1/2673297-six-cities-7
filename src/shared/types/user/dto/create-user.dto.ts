@@ -12,11 +12,12 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString({ message: CreateUserMessages.avatarPath.invalidFormat })
-  public avatarPath: string;
+  public avatarPath?: string;
 
   @IsEnum(UserType, {message: CreateUserMessages.type.invalidFormat})
   public type: UserType;
 
   @IsString({message: CreateUserMessages.password.invalidFormat})
+  @Length(6, 12, { message: CreateUserMessages.password.lengthField })
   public password: string;
 }

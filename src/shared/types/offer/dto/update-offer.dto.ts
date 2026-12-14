@@ -71,6 +71,7 @@ export class UpdateOfferDto {
 
   @IsOptional()
   @IsArray({message: OfferValidationMessage.comforts.invalidFormat})
+  @ArrayMinSize(1, {message: OfferValidationMessage.comforts.lengthField})
   @IsEnum(ComfortType, { each: true, message: OfferValidationMessage.comforts.invalidComfort })
   public comforts?: ComfortType[];
 

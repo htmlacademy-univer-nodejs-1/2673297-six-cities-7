@@ -1,5 +1,5 @@
 ﻿import {createSecretKey} from 'node:crypto';
-import {TokenPayload} from '../../../types/auth/types/TokenPayload.js';
+import {TokenPayload} from '../../../types/auth/types/token-payload.type.js';
 import {Middleware} from './middleware.interface.js';
 import {NextFunction, Response, Request} from 'express';
 import {jwtVerify} from 'jose';
@@ -29,10 +29,11 @@ export class ParseTokenMiddleware implements Middleware {
 
       if (isTokenPayload(payload)) {
         req.tokenPayload = { ...payload };
-        return next();
       }
     } catch {
-      return next();
+      // Invalid or expired token: the request stays anonymous.
     }
+
+    return next();
   }
 }

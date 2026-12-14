@@ -5,7 +5,7 @@ import { Middleware } from './middleware.interface.js';
 import {HttpError} from '../error/http-error.js';
 
 export class ValidateObjectIdMiddleware implements Middleware {
-  constructor(private param: string) {}
+  constructor(private readonly param: string) {}
 
   public execute({ params }: Request, _res: Response, next: NextFunction): void {
     const objectId = params[this.param];

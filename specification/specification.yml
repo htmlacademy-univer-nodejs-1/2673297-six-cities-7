@@ -258,6 +258,10 @@ paths:
       responses:
         '201':
           description: Предложение добавлено в избранное
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfferPreview'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -291,6 +295,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateUserMultipart'
       responses:
         '201':
           description: Пользователь зарегистрирован
@@ -300,6 +307,8 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
 
@@ -326,22 +335,6 @@ paths:
                 $ref: '#/components/schemas/AuthResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
-  /users/logout:
-    post:
-      tags:
-        - auth
-      summary: Выход из закрытой части приложения
-      description:
-        Завершает пользовательский сеанс. Описан для варианта с сессиями;
-        для JWT-реализации может быть no-op/удалён.
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Сеанс завершён
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -438,7 +431,7 @@ components:
   schemas:
     CreateUser:
       type: object
-      required: [name, email, password, userType]
+      required: [name, email, password, type]
       properties:
         name:
           type: string
@@ -454,14 +447,24 @@ components:
           minLength: 6
           maxLength: 12
           example: "123456"
-        userType:
+        type:
           type: string
           enum: [default, pro]
           example: default
         avatarPath:
           type: string
-          format: uri
           example: roland.jpg
+
+    CreateUserMultipart:
+      allOf:
+        - $ref: '#/components/schemas/CreateUser'
+        - type: object
+          properties:
+            avatarPath:
+              type: string
+              format: binary
+              description: Изображение аватара в формате .jpg или .png
+
     LoginUser:
       type: object
       required: [email, password]
@@ -476,7 +479,7 @@ components:
 
     User:
       type: object
-      required: [id, name, email, userType, avatarUrl]
+      required: [id, name, email, type, avatarPath]
       properties:
         id:
           type: string
@@ -488,26 +491,27 @@ components:
           type: string
           format: email
           example: keks@htmlacademy.ru
-        avatarUrl:
+        avatarPath:
           type: string
-          format: uri
-          description: URL аватара
-          example: https://example.com/avatar.jpg
-        userType:
+          description: Путь к аватару (по умолчанию avatar.svg)
+          example: avatar.svg
+        type:
           type: string
           enum: [default, pro]
           example: default
 
     AuthResponse:
       type: object
-      required: [token, user]
+      required: [token, email]
       properties:
         token:
           type: string
           description: JWT-токен для авторизации
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-        user:
-          $ref: '#/components/schemas/User'
+        email:
+          type: string
+          format: email
+          example: keks@htmlacademy.ru
 
 
     CityName:
@@ -533,6 +537,7 @@ components:
       required:
         - name
         - description
+        - createdDate
         - city
         - preview
         - images
@@ -554,6 +559,10 @@ components:
           minLength: 20
           maxLength: 1024
           example: "Светлая квартира рядом с Эйфелевой башней, все удобства, идеально для пары."
+        createdDate:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:00:00.000Z"
         city:
           $ref: '#/components/schemas/CityName'
         preview:
@@ -785,7 +794,7 @@ components:
 
     Comment:
       type: object
-      required: [id, text, postDate, rating, author]
+      required: [id, text, postDate, rating, user]
       properties:
         id:
           type: string
@@ -802,7 +811,7 @@ components:
           minimum: 1
           maximum: 5
           example: 5
-        author:
+        user:
           $ref: '#/components/schemas/User'
 
 

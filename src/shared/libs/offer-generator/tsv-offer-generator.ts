@@ -20,6 +20,8 @@ const MAX_NUMBER_ROOMS = 4;
 const MIN_NUMBER_GUESTS = 1;
 const MAX_NUMBER_GUESTS = 5;
 
+const IMAGES_COUNT = 6;
+
 export class TSVOfferGenerator implements OfferGenerator {
   constructor(private readonly mockData: MockServerData) {}
 
@@ -29,11 +31,12 @@ export class TSVOfferGenerator implements OfferGenerator {
     const createdDate = dayjs()
       .subtract(generateRandomValue(FIRST_WEEK_DAY, LAST_WEEK_DAY), 'day')
       .toISOString();
-    const cityNames = CITIES.map((city) => city.name);
-    const city = getRandomItem(cityNames);
+    const city = getRandomItem(CITIES);
     const preview = getRandomItem(this.mockData.previews);
-    const randomImages = getRandomItems<string>(this.mockData.images);
-    const images = `[${randomImages.map((img) => `"${img}"`).join(', ')}]`;
+    const images = Array.from(
+      { length: IMAGES_COUNT },
+      () => getRandomItem(this.mockData.images)
+    );
     const isPremium = getRandomItem([false, true]).toString();
     const isFavorite = getRandomItem([false, true]).toString();
     const rating = generateRandomValue(1, 5).toString();
@@ -55,11 +58,11 @@ export class TSVOfferGenerator implements OfferGenerator {
     const email = getRandomItem(this.mockData.emails);
     const avatar = getRandomItem(this.mockData.avatars);
     const userType = getRandomItem([UserType.Pro, UserType.Default]).toString();
-    const latitude = generateRandomValue(0, 180, 6).toString();
-    const longitude = generateRandomValue(0, 180, 6).toString();
+    const latitude = city.coordinates.latitude.toString();
+    const longitude = city.coordinates.longitude.toString();
     return [
-      name, description, createdDate, city,
-      preview, images, isPremium, isFavorite,
+      name, description, createdDate, city.name,
+      preview, `[${images.map((image) => `"${image}"`).join(', ')}]`, isPremium, isFavorite,
       rating, type, numberRooms, numberGuests,
       cost, comforts, userName, email, avatar,
       userType, latitude, longitude

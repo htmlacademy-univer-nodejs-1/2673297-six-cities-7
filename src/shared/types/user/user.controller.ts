@@ -18,6 +18,7 @@ import {LoginUserDto} from './dto/login-user.dto.js';
 import {UploadFileMiddleware} from '../../libs/rest/middleware/upload-file.middleware.js';
 import {AuthService} from '../auth/auth-service.interface.js';
 import {LoggedUserRdo} from './rdo/logged-user.rdo.js';
+import {PrivateRouteMiddleware} from '../../libs/rest/middleware/private-route.middleware.js';
 
 @injectable()
 export class UserController extends BaseController {
@@ -45,14 +46,20 @@ export class UserController extends BaseController {
       handler: this.login,
       middlewares: [new ValidateDtoMiddleware(LoginUserDto)]
     });
+    this.addRoute({
+      path: '/me',
+      method: HttpMethod.Get,
+      handler: this.getCurrentUser,
+      middlewares: [new PrivateRouteMiddleware()]
+    });
   }
 
   public async create(
-    req: Request,
+    req: Request<Record<string, unknown>, Record<string, unknown>, CreateUserDto>,
     res: Response,
   ): Promise<void> {
     const { body } = req;
-    const avatarPath = req.file?.path;
+    const avatarPath = req.file ? `/upload/${req.file.filename}` : body.avatarPath;
 
     const existsUser = await this.userService.findByEmail(body.email);
 
@@ -66,7 +73,7 @@ export class UserController extends BaseController {
 
     const userData = { ...body, avatarPath };
     const result = await this.userService.create(userData, this.configService.get('SALT'));
-    this.created(res, fillDTO(UserRdo, result));
+    this.sendCreated(res, fillDTO(UserRdo, result));
   }
 
   public async login(
@@ -79,6 +86,23 @@ export class UserController extends BaseController {
       email: user.email,
       token,
     });
-    this.ok(res, responseData);
+    this.sendSuccess(res, responseData);
+  }
+
+  public async getCurrentUser(
+    { tokenPayload }: Request,
+    res: Response,
+  ): Promise<void> {
+    const user = await this.userService.findById(tokenPayload.id);
+
+    if (!user) {
+      throw new HttpError(
+        StatusCodes.NOT_FOUND,
+        'User not found',
+        'UserController'
+      );
+    }
+
+    this.sendSuccess(res, fillDTO(UserRdo, user));
   }
 }

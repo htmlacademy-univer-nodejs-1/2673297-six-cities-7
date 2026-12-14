@@ -1,9 +1,22 @@
 ﻿import { config } from 'dotenv';
 import {Config} from './config.interface.js';
-import {configRestSchema, RestSchema} from './rest.schema.js';
+import {createRestSchema, RestSchema} from './rest.schema.js';
 import {Logger} from '../logger/logger.interface.js';
 import {inject, injectable} from 'inversify';
 import {Component} from '../../types/component.enum.js';
+
+const REQUIRED_ENVIRONMENT_VARIABLES = [
+  'PORT',
+  'SALT',
+  'DB_HOST',
+  'DB_USER',
+  'DB_PASSWORD',
+  'DB_PORT',
+  'DB_NAME',
+  'UPLOAD_DIRECTORY',
+  'JWT_SECRET',
+  'IMPORT_USER_PASSWORD',
+] as const;
 
 @injectable()
 export class RestConfig implements Config<RestSchema> {
@@ -12,17 +25,20 @@ export class RestConfig implements Config<RestSchema> {
   constructor(
     @inject(Component.Logger) private readonly logger: Logger
   ) {
-    const parsedOutput = config();
+    config();
 
-    if (parsedOutput.error) {
-      throw new Error('Can\'t read .env file. Perhaps the file does not exists.');
+    for (const variableName of REQUIRED_ENVIRONMENT_VARIABLES) {
+      if (!process.env[variableName]) {
+        throw new Error(`Environment variable ${variableName} is not set`);
+      }
     }
 
+    const configRestSchema = createRestSchema();
     configRestSchema.load({});
-    configRestSchema.validate({ allowed: 'strict', output: this.logger.info });
+    configRestSchema.validate({ allowed: 'strict' });
 
     this.config = configRestSchema.getProperties();
-    this.logger.info('.env file found and successfully parsed!');
+    this.logger.info('Configuration loaded and successfully validated');
   }
 
   public get<T extends keyof RestSchema>(key: T): RestSchema[T] {

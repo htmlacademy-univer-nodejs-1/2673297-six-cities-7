@@ -1,4 +1,4 @@
-﻿import { TokenPayload } from './src/shared/modules/auth/types/TokenPayload.js';
+﻿import { TokenPayload } from './src/shared/types/auth/types/token-payload.type.js';
 
 declare module 'express-serve-static-core' {
   export interface Request {

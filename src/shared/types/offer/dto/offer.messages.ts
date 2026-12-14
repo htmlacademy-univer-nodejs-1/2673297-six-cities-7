@@ -43,10 +43,8 @@
   },
   comforts: {
     invalidFormat: 'field comforts must be an array',
+    lengthField: 'comforts must contain at least one item',
     invalidComfort: 'comforts field must be an array of valid comfort type: Breakfast, Air conditioning, Laptop friendly workspace, Baby seat, Washer, Towels or Fridge',
-  },
-  userId: {
-    invalidId: 'userId field must be a valid id',
   },
   coordinates: {
     invalidFormat: 'coordinates is required',

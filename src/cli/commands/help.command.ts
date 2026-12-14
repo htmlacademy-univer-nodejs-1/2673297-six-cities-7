@@ -4,7 +4,7 @@ import { Command } from './command.interface.js';
 const COMMANDS: [command: string, description: string][] = [
   ['--version', 'выводит номер версии'],
   ['--help', 'печатает этот текст'],
-  ['--import <path> <login> <password> <host> <dbname> <salt>', 'импортирует данные из TSV в MongoDB'],
+  ['--import <path>', 'импортирует данные из TSV в MongoDB (параметры подключения берутся из переменных окружения)'],
   ['--generate <count> <path> <url>', 'генерирует данные TSV']
 ];
 
@@ -14,14 +14,14 @@ export class HelpCommand implements Command {
     return '--help';
   }
 
-  public execute(..._parameters: string[]): void {
+  public async execute(..._parameters: string[]): Promise<void> {
     const commandColumnWidth = Math.max(...COMMANDS.map(([name]) => name.length)) + 4;
 
     console.info();
     console.info(chalk.bold.cyan('  Программа для подготовки данных для REST API сервера.'));
     console.info();
     console.info(chalk.italic('  Пример:'));
-    console.info(chalk.gray('    npm start -- --<command> [--arguments]'));
+    console.info(chalk.gray('    npm run cli -- --<command> [--arguments]'));
     console.info();
     console.info(chalk.bold('  Команды:'));
 

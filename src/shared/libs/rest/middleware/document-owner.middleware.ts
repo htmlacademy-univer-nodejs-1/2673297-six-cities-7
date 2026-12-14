@@ -16,6 +16,14 @@ export class DocumentOwnerMiddleware implements Middleware {
     _res: Response,
     next: NextFunction,
   ): Promise<void> {
+    if (!tokenPayload) {
+      throw new HttpError(
+        StatusCodes.UNAUTHORIZED,
+        'Unauthorized',
+        'DocumentOwnerMiddleware',
+      );
+    }
+
     const documentId = params[this.paramName];
 
     if (typeof documentId !== 'string') {

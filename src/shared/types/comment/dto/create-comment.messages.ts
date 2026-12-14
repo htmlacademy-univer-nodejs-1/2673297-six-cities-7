@@ -1,7 +1,7 @@
 ﻿export const CreateCommentMessages = {
   text: {
     invalidFormat: 'text is string',
-    lengthField: 'min length is 5, max is 2024'
+    lengthField: 'min length is 5, max is 1024'
   },
   rating: {
     invalidFormat: 'rating must be an integer',

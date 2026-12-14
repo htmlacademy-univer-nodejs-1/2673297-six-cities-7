@@ -5,7 +5,7 @@ import { CommentEntity, CommentModel } from './comment.entity.js';
 import { DefaultCommentService } from './default-comment.service.js';
 import {Component} from '../component.enum.js';
 import {Controller} from '../../libs/rest/controller/controller.interface.js';
-import CommentController from './comment.controller.js';
+import {CommentController} from './comment.controller.js';
 
 export function createCommentContainer() {
   const commentContainer = new Container();

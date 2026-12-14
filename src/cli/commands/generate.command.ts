@@ -38,6 +38,11 @@ export class GenerateCommand implements Command {
     const [count, filepath, url] = parameters;
     const offerCount = Number.parseInt(count, 10);
 
+    if (!count || !filepath || !url || !Number.isInteger(offerCount) || offerCount <= 0) {
+      console.error('Usage: --generate <count> <path> <url>');
+      return;
+    }
+
     try {
       await this.load(url);
       await this.write(filepath, offerCount);

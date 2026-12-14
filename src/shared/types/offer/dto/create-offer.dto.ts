@@ -10,7 +10,6 @@ import {
   IsDateString,
   IsEnum,
   IsInt,
-  IsMongoId,
   IsString,
   Length,
   Max,
@@ -66,13 +65,15 @@ export class CreateOfferDto {
   public cost: number;
 
   @IsArray({message: OfferValidationMessage.comforts.invalidFormat})
+  @ArrayMinSize(1, {message: OfferValidationMessage.comforts.lengthField})
   @IsEnum(ComfortType, { each: true, message: OfferValidationMessage.comforts.invalidComfort })
   public comforts: ComfortType[];
-
-  @IsMongoId({message: OfferValidationMessage.userId.invalidId})
-  public userId: string;
 
   @ValidateNested({message: OfferValidationMessage.coordinates.invalidFormat})
   @Type(() => Coordinates)
   public coordinates: Coordinates;
 }
+
+export type CreateOfferWithUserDto = CreateOfferDto & {
+  user: string;
+};
